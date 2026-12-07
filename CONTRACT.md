@@ -1,65 +1,39 @@
 # CONTRACT — Character Manager v0.7
 
-## 1. Model (milik: [Nama Model Manager])
+## 1. Model (milik: Veva Tarigan)
 Package: com.unpri.charactermanager.model
 
-| Class            | Anggota yang dipakai Controller                          |
-|------------------|----------------------------------------------------------|
-| Character        | new Character(name, type, level) -> IllegalArgumentException |
-|                  | jika nama kosong / type null / level di luar 1-99        |
-|                  | getName(), getType(), getLevel(), getHitPoints(),        |
-|                  | getAttackPower()                                         |
-| CharacterType    | enum (sama persis dengan v0.6)                           |
-| CharacterManager | boolean addCharacter(Character)  (false jika duplikat)   |
-|                  | ArrayList getAllCharacters()  (salinan)       |
-|                  | int getTotalCharacters()                                 |
-|                  | boolean isNameTaken(String)                              |
-|                  | double getAverageLevel()  (0 bila kosong)                |
+| Class | Anggota yang dipakai Controller |
+|-----------------|-----------------------------------------------------|
+| Character | `new Character(name, type, level)` -> `IllegalArgumentException` jika nama kosong / type null / level di luar 1-99 / MAGE > 60; `getName()`, `getType()`, `getLevel()`, `getHitPoints()`, `getAttackPower()` |
+| CharacterManager | `addCharacter(Character)`, `getAllCharacters()`, `getTotalCharacters()`, `isNameTaken(String)`, `getAverageLevel()` |
+| CharacterType | `values()` (`WARRIOR`, `MAGE`, `ARCHER`, `HEALER`) |
 
-Kebutuhan Controller -> method Model (hanya ini yang dipakai):
-| Kebutuhan                    | Method                              |
-|------------------------------|-------------------------------------|
-| Tolak nama dobel             | isNameTaken(name)                   |
-| Buat karakter dari input     | new Character(name, type, level)    |
-| Simpan                       | addCharacter(c)                     |
-| Gambar kartu                 | getAllCharacters() + getter Character |
-| Bar status: jumlah           | getTotalCharacters()                |
-| Bar status: rata-rata level  | getAverageLevel()                   |
-
-Aturan: model TIDAK mengimpor javafx.* maupun javax.swing.*.
-Model v0.6 tidak diubah, kecuali menambah getAverageLevel() bila belum ada.
-
-## 2. View / FXML (milik: [Nama View Manager])
+## 2. View / FXML (milik: Abil Febrian Panggabean)
 Berkas: src/main/resources/com/unpri/charactermanager/view/CharacterView.fxml
 fx:controller = com.unpri.charactermanager.view.CharacterController
 
-| fx:id          | Tipe node  | Fungsi                                  |
-|----------------|------------|-----------------------------------------|
-| nameField      | TextField  | Input nama (onAction = #handleSave)     |
-| typeCombo      | ComboBox   | Pilihan CharacterType                   |
-| levelSpinner   | Spinner    | Input level                             |
-| messageLabel   | Label      | Pesan error / sukses                    |
-| cardsBox       | VBox       | Wadah kartu karakter                    |
-| countLabel     | Label      | Jumlah karakter                         |
-| avgLevelLabel  | Label      | Rata-rata level                         |
-| statusLabel    | Label      | Ringkasan status di bar bawah           |
+| fx:id | Tipe node | Fungsi |
+|---------------|------------|---------------------------------------|
+| countLabel | Label | Menampilkan jumlah total karakter (`N karakter`) |
+| nameField | TextField | Input nama (`onAction = #handleSave`) |
+| typeCombo | ComboBox | Pilihan `CharacterType` |
+| levelSpinner | Spinner | Input level (1–99) |
+| messageLabel | Label | Pesan validasi error / sukses |
+| mageOnlyCheck | CheckBox | Filter tampilkan hanya MAGE (`onAction = #handleFilter`) |
+| cardsBox | VBox | Wadah daftar kartu karakter di dalam `ScrollPane` |
+| statusLabel | Label | Ringkasan total karakter dan status di footer kiri |
+| avgLevelLabel | Label | Rata-rata level seluruh karakter di footer kanan |
 
-| Tombol | onAction       |
-|--------|----------------|
-| Simpan | #handleSave    |
-| Reset  | #handleReset   |
+*(Komponen aksi tanpa `fx:id`: Button "Simpan" dengan `onAction = #handleSave`, Button "Reset" dengan `onAction = #handleReset`)*
 
-## 3. Controller (milik: [Nama Controller Manager])
+## 3. Controller (milik: Natanael Lata Saro Agassi Zebua)
 Class: com.unpri.charactermanager.view.CharacterController
 
-| Method                           | Keterangan                                   |
-|----------------------------------|----------------------------------------------|
-| initialize()                     | Isi typeCombo, atur Spinner                  |
-| setManager(CharacterManager)     | Dipanggil oleh CharacterManagerApp           |
-| handleSave()                     | Baca input -> Model -> refreshList()         |
-| handleReset()                    | Kosongkan input dan pesan                    |
-| refreshList()                    | Bangun ulang kartu + countLabel + avgLevelLabel |
-
-## 4. Aturan Perubahan
-- Mengubah nama fx:id / method WAJIB lewat PR yang di-approve ketiga anggota.
-- PR yang mengubah kontrak diberi label "contract".
+| Method | Keterangan |
+|----------------------------------|-------------------------------------------------|
+| initialize() | Isi `typeCombo`, atur `levelSpinner` (1–99), bersihkan pesan |
+| setManager(CharacterManager) | Dipanggil oleh `CharacterManagerApp`, simpan Model & panggil `refreshList()` |
+| handleSave() | Baca & validasi input, simpan ke Model, reset form, perbarui daftar |
+| handleReset() | Kosongkan form input & hapus pesan/border error tanpa menyimpan data |
+| handleFilter() | Memuat ulang daftar kartu sesuai status checkbox `mageOnlyCheck` |
